@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Authenticated user record storing role flags isolated to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Verified email address (private to owner and admins)." },
+        "photoUrl": { "type": "string", "description": "Optional Google profile photo URL." },
+        "isAdmin": { "type": "boolean", "description": "Server-controlled admin role flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "isAdmin", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted allowlist document marking a UID as a creator administrator.",
+      "type": "object",
+      "properties": {
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when admin access was granted." }
+      }
+    },
+    "CreatorProfileDoc": {
+      "title": "Creator Profile",
+      "description": "Public creator channel profile displayed at the top of ClipFrame.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "profileImageKey": { "type": "string" },
+        "profileImageUrl": { "type": "string" },
+        "followersCount": { "type": "integer" },
+        "totalLikesCount": { "type": "integer" },
+        "verified": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "bio", "profileImageKey", "followersCount", "totalLikesCount", "verified", "updatedAt"]
+    },
+    "FollowerDoc": {
+      "title": "Follower Record",
+      "description": "Per-user follow state marker under creatorProfiles/main/followers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "VideoDoc": {
+      "title": "Video Post",
+      "description": "Short (9:16) or Long Video (16:9) item with live counters.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "audioTitle": { "type": "string" },
+        "kind": { "type": "string", "enum": ["SHORT", "LONG"] },
+        "gradePreset": { "type": "string", "enum": ["NATURAL", "NOIR", "CINEMA_COOL", "GOLDEN"] },
+        "thumbnailKey": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "publishedLabel": { "type": "string" },
+        "viewCount": { "type": "integer" },
+        "likeCount": { "type": "integer" },
+        "commentCount": { "type": "integer" },
+        "shareCount": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "audioTitle", "kind", "gradePreset", "thumbnailKey", "durationSeconds", "publishedLabel", "viewCount", "likeCount", "commentCount", "shareCount", "pinned", "published", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "VideoLikeDoc": {
+      "title": "Video Like",
+      "description": "Per-user like marker ensuring one like per user per video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "CommentDoc": {
+      "title": "Video Comment",
+      "description": "User comment on a video with live like counter.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "text": { "type": "string" },
+        "likeCount": { "type": "integer" },
+        "creatorBadge": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "authorName", "text", "likeCount", "creatorBadge", "createdAt", "updatedAt"]
+    },
+    "PlaylistDoc": {
+      "title": "Playlist",
+      "description": "Official creator playlist or user-scoped personal playlist.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "creatorOfficial": { "type": "boolean" },
+        "videoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "ownerUid", "creatorOfficial", "videoIds", "createdAt", "updatedAt"]
+    },
+    "AdConfigDoc": {
+      "title": "In-Stream Ad Config",
+      "description": "Admin-managed configuration for video-stream-only Kahf Ads and Muslim Ads Network placements.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": { "type": "boolean" },
+        "kahfAdsEnabled": { "type": "boolean" },
+        "muslimAdsEnabled": { "type": "boolean" },
+        "shortsAdInterval": { "type": "integer" },
+        "longVideoMidRollTimestampsSec": { "type": "array" },
+        "adSkipDelaySeconds": { "type": "integer" },
+        "kahfFeedUrl": { "type": "string" },
+        "kahfPlacementId": { "type": "string" },
+        "muslimAdsFeedUrl": { "type": "string" },
+        "muslimAdsPlacementId": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "adsEnabled", "kahfAdsEnabled", "muslimAdsEnabled",
+        "shortsAdInterval", "longVideoMidRollTimestampsSec",
+        "adSkipDelaySeconds", "kahfFeedUrl", "kahfPlacementId",
+        "muslimAdsFeedUrl", "muslimAdsPlacementId",
+        "updatedByUid", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user account profiles." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Server-managed admin allowlist." },
+    "/creatorProfiles/{profileId}": { "schema": { "$ref": "#/entities/CreatorProfileDoc" }, "description": "Public creator channel profile." },
+    "/creatorProfiles/{profileId}/followers/{userId}": { "schema": { "$ref": "#/entities/FollowerDoc" }, "description": "Per-user follow records." },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/VideoDoc" }, "description": "Published Shorts and Long Videos." },
+    "/videos/{videoId}/likes/{userId}": { "schema": { "$ref": "#/entities/VideoLikeDoc" }, "description": "Per-user like markers for videos." },
+    "/videos/{videoId}/comments/{commentId}": { "schema": { "$ref": "#/entities/CommentDoc" }, "description": "Real-time comments for each video." },
+    "/playlists/{playlistId}": { "schema": { "$ref": "#/entities/PlaylistDoc" }, "description": "Official creator and personal playlists." },
+    "/adConfig/{configId}": { "schema": { "$ref": "#/entities/AdConfigDoc" }, "description": "Admin-managed in-stream video ad network configuration." }
+  }
+}
